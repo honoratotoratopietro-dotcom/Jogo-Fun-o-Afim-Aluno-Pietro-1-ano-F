@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão Função Afim: Evolução</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a, #312e81);
+            background-size: 200% 200%;
+            animation: gradientAnim 10s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+        }
+
+        @keyframes gradientAnim {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #game {
+            width: 900px;
+            height: 600px;
+            background: rgba(17, 24, 39, 0.9);
+            border: 4px solid cyan;
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #00e5ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #inicio {
+            text-align: center;
+            margin-top: 120px;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            background: #00bcd4;
+            color: white;
+            cursor: pointer;
+            transition: .3s;
+            box-shadow: 0 5px 15px rgba(0, 188, 212, 0.4);
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            background: #0097a7;
+        }
+
+        #jogo { display: none; }
+
+        .status {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .barra {
+            width: 250px;
+            height: 25px;
+            background: #333;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #555;
+        }
+
+        .vida {
+            height: 100%;
+            width: 100%;
+            background: lime;
+            transition: width 0.5s, background-color 0.5s;
+        }
+
+        #arena {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .personagem {
+            text-align: center;
+            font-size: 80px;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+        }
+
+        .nome {
+            font-size: 22px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        #fase-info {
+            text-align: center;
+            font-size: 20px;
+            color: #facc15;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        #painel {
+            margin-top: 30px;
+            text-align: center;
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        #pergunta {
+            font-size: 26px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        input {
+            padding: 12px;
+            font-size: 22px;
+            width: 150px;
+            text-align: center;
+            border-radius: 8px;
+            border: 2px solid cyan;
+            background: #1f2937;
+            color: white;
+            outline: none;
+        }
+
+        input:focus { border-color: #facc15; }
+
+        #mensagem {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            height: 35px;
+        }
+
+        .info-top {
+            position: absolute;
+            top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        #tempo { left: 20px; color: #fbbf24; }
+        #placar { right: 20px; color: #38bdf8; }
+
+        #fim {
+            display: none;
+            text-align: center;
+            margin-top: 150px;
+        }
+
+        #fim h2 { font-size: 50px; margin-bottom: 20px; }
+        #fim p { font-size: 28px; margin-bottom: 30px; }
+
+        /* Animações */
+        @keyframes ataqueJogador {
+            0% { transform: translateX(0) scale(1); }
+            50% { transform: translateX(60px) scale(1.2); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        @keyframes ataqueRobo {
+            0% { transform: translateX(0) scale(1); }
+            50% { transform: translateX(-60px) scale(1.2); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        @keyframes tremor {
+            0% { transform: translate(0, 0); }
+            20% { transform: translate(-10px, 5px); }
+            40% { transform: translate(10px, -5px); }
+            60% { transform: translate(-10px, -5px); }
+            80% { transform: translate(10px, 5px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        .atacarJogador { animation: ataqueJogador .4s; }
+        .atacarRobo { animation: ataqueRobo .4s; }
+        .tremendo { animation: tremor .3s; }
+
+    </style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div id="inicio">
+        <h1>MISSÃO: FUNÇÃO AFIM</h1>
+        <p style="font-size:22px; margin:30px; color:#9ca3af;">
+            Prove suas habilidades matemáticas.<br>
+            Derrote 3 chefões resolvendo diferentes tipos de funções afins.<br>
+            Respostas rápidas (menos de 5s) causam dano crítico!
+        </p>
+        <button onclick="iniciar()">Iniciar Batalha</button>
+    </div>
+
+    <div id="jogo">
+        <div class="info-top" id="tempo">⏱ <span id="cronometro">60</span>s</div>
+        <div class="info-top" id="placar">⭐ <span id="pontos">0</span></div>
+
+        <div id="fase-info">Fase 1: O Início</div>
+
+        <div class="status">
+            <div>
+                <h3>Você</h3>
+                <div class="barra"><div class="vida" id="vidaJogador"></div></div>
+            </div>
+            <div>
+                <h3 id="nomeRoboInterface">X-CALC</h3>
+                <div class="barra"><div class="vida" id="vidaRobo"></div></div>
+            </div>
+        </div>
+
+        <div id="arena">
+            <div class="personagem" id="spriteJogador">🧑<div class="nome">Você</div></div>
+            <div style="font-size:70px;">⚔️</div>
+            <div class="personagem" id="spriteRobo">🤖<div class="nome" id="nomeRoboArena">X-CALC</div></div>
+        </div>
+
+        <div id="painel">
+            <div id="pergunta"></div>
+            <input type="number" id="resposta" placeholder="Valor" autocomplete="off">
+            <br><br>
+            <button onclick="verificar()">Atacar (Enter)</button>
+            <div id="mensagem"></div>
+        </div>
+    </div>
+
+    <div id="fim">
+        <h2 id="tituloFinal"></h2>
+        <p id="textoFinal"></p>
+        <button onclick="location.reload()">Jogar Novamente</button>
+    </div>
+
+</div>
+
+<script>
+    // Configurações e Estado do Jogo
+    let vidaJogador = 100;
+    let vidaJogadorMax = 100;
+    
+    let robos = [
+        { nome: "X-CALC", icone: "🤖", hpMax: 100, fase: 1, tempo: 60, desc: "Calcule f(x)" },
+        { nome: "Y-TRON", icone: "👾", hpMax: 150, fase: 2, tempo: 70, desc: "Encontre o Zero da Função" },
+        { nome: "Z-OMEGA", icone: "👽", hpMax: 200, fase: 3, tempo: 80, desc: "Encontre X" }
+    ];
+    
+    let faseAtual = 0; // Índice do array robos
+    let vidaRobo = robos[faseAtual].hpMax;
+    let pontos = 0;
+    let tempo = robos[faseAtual].tempo;
+    let cronometro;
+    let tempoPerguntaAtual; 
+
+    // Variáveis da Matemática
+    let a, b, x, respostaCorreta;
+
+    // Detectar 'Enter' no input
+    document.getElementById("resposta").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            verificar();
+        }
+    });
+
+    function iniciar() {
+        document.getElementById("inicio").style.display = "none";
+        document.getElementById("jogo").style.display = "block";
+        carregarFase();
+    }
+
+    function carregarFase() {
+        let roboAtual = robos[faseAtual];
+        vidaRobo = roboAtual.hpMax;
+        tempo = roboAtual.tempo;
+        
+        // Atualiza a interface com o novo robô
+        document.getElementById("nomeRoboInterface").innerText = roboAtual.nome;
+        document.getElementById("nomeRoboArena").innerText = roboAtual.nome;
+        document.getElementById("spriteRobo").childNodes[0].nodeValue = roboAtual.icone;
+        document.getElementById("fase-info").innerText = `Fase ${roboAtual.fase}: ${roboAtual.nome} - ${roboAtual.desc}`;
+        
+        atualizarBarras();
+        novaPergunta();
+        
+        clearInterval(cronometro);
+        cronometro = setInterval(() => {
+            tempo--;
+            tempoPerguntaAtual++;
+            document.getElementById("cronometro").innerHTML = tempo;
+            if (tempo <= 0) {
+                clearInterval(cronometro);
+                fimDeJogo(false, "O tempo esgotou!");
+            }
+        }, 1000);
+    }
+
+    function novaPergunta() {
+        tempoPerguntaAtual = 0; // Reseta tempo da pergunta para calcular o crítico
+        document.getElementById("resposta").value = "";
+        document.getElementById("resposta").focus(); // Já deixa o cursor piscando
+
+        // Lógica de dificuldade baseada na fase
+        if (faseAtual === 0) {
+            // Fase 1: Calcular y (f(x)) dado x
+            a = Math.floor(Math.random() * 9) + 1; // 1 a 9 (evita a=0)
+            b = Math.floor(Math.random() * 21) - 10;
+            x = Math.floor(Math.random() * 11);
+            respostaCorreta = (a * x) + b;
+
+            let sinal = b >= 0 ? "+" : "";
+            document.getElementById("pergunta").innerHTML = `Dada a função <b>f(x) = ${a}x ${sinal} ${b}</b><br>Qual o valor de f(x) se <b>x = ${x}</b>?`;
+            
+        } else if (faseAtual === 1) {
+            // Fase 2: Zero da função (Encontrar x para f(x) = 0)
+            // Para garantir números inteiros: x = -b/a, então b deve ser múltiplo de a
+            a = Math.floor(Math.random() * 5) + 1;
+            respostaCorreta = Math.floor(Math.random() * 21) - 10; // Este será o X (a resposta)
+            b = -(a * respostaCorreta); // Calcula B para que a raiz seja inteira
+
+            let sinal = b >= 0 ? "+" : "";
+            document.getElementById("pergunta").innerHTML = `Qual é o <b>Zero da Função</b> (raiz)?<br><b>f(x) = ${a}x ${sinal} ${b}</b>`;
+            
+        } else if (faseAtual === 2) {
+            // Fase 3: Encontrar x dado um f(x)
+            a = Math.floor(Math.random() * 5) + 1;
+            b = Math.floor(Math.random() * 21) - 10;
+            respostaCorreta = Math.floor(Math.random() * 11) - 5; // O X procurado
+            let f_x = (a * respostaCorreta) + b; // O Y fornecido
+
+            let sinal = b >= 0 ? "+" : "";
+            document.getElementById("pergunta").innerHTML = `Se <b>f(x) = ${a}x ${sinal} ${b}</b><br>Qual o valor de <b>x</b> para que f(x) seja igual a <b>${f_x}</b>?`;
+        }
+    }
+
+    function verificar() {
+        let inputVal = document.getElementById("resposta").value;
+        if (inputVal === "") return; // Não faz nada se enviar vazio
+
+        let resposta = Number(inputVal);
+
+        if (resposta === respostaCorreta) {
+            acerto();
+        } else {
+            erro();
+        }
+    }
+
+    function acerto() {
+        let msg = document.getElementById("mensagem");
+        let dano = 25;
+        let txtMsg = "✔ Ataque perfeito!";
+
+        // Dano crítico se responder rápido
+        if (tempoPerguntaAtual <= 5) {
+            dano = 40;
+            txtMsg = "🔥 DANO CRÍTICO! Rápido demais!";
+            msg.style.color = "#fbbf24";
+        } else {
+            msg.style.color = "lime";
+        }
+
+        msg.innerHTML = txtMsg;
+        vidaRobo -= dano;
+        if (vidaRobo < 0) vidaRobo = 0;
+        
+        pontos += dano;
+        animarJogador();
+        atualizarBarras();
+
+        if (vidaRobo <= 0) {
+            derrotouChefao();
+            return;
+        }
+        setTimeout(novaPergunta, 1500);
+    }
+
+    function erro() {
+        let msg = document.getElementById("mensagem");
+        msg.style.color = "red";
+        msg.innerHTML = "❌ Errou! O robô contra-atacou!";
+
+        vidaJogador -= 25;
+        if (vidaJogador < 0) vidaJogador = 0;
+
+        animarRobo();
+        tremorTela();
+        atualizarBarras();
+
+        if (vidaJogador <= 0) {
+            clearInterval(cronometro);
+            fimDeJogo(false, "Você foi destruído...");
+            return;
+        }
+        // Mostra a resposta certa e vai para a próxima
+        setTimeout(() => {
+            msg.innerHTML = `A resposta era ${respostaCorreta}`;
+            msg.style.color = "#9ca3af";
+            setTimeout(novaPergunta, 1500);
+        }, 1000);
+    }
+
+    function derrotouChefao() {
+        clearInterval(cronometro);
+        faseAtual++;
+
+        if (faseAtual >= robos.length) {
+            // Venceu o jogo inteiro
+            fimDeJogo(true, "Você destruiu todas as ameaças matemáticas!");
+        } else {
+            // Passa para o próximo chefão
+            document.getElementById("mensagem").style.color = "cyan";
+            document.getElementById("mensagem").innerHTML = `✨ Chefão Derrotado! Avançando para a Fase ${faseAtual + 1}...`;
+            
+            // Recupera um pouco de vida
+            vidaJogador += 40;
+            if (vidaJogador > vidaJogadorMax) vidaJogador = vidaJogadorMax;
+            
+            setTimeout(carregarFase, 3000);
+        }
+    }
+
+    function atualizarBarras() {
+        let pctJogador = (vidaJogador / vidaJogadorMax) * 100;
+        let roboAtualMax = robos[faseAtual] ? robos[faseAtual].hpMax : 100;
+        let pctRobo = (vidaRobo / roboAtualMax) * 100;
+
+        let barraJogador = document.getElementById("vidaJogador");
+        let barraRobo = document.getElementById("vidaRobo");
+
+        barraJogador.style.width = pctJogador + "%";
+        barraRobo.style.width = pctRobo + "%";
+        document.getElementById("pontos").innerHTML = pontos;
+
+        // Troca as cores dependendo da vida
+        barraJogador.style.background = pctJogador <= 30 ? "red" : pctJogador <= 60 ? "orange" : "lime";
+        barraRobo.style.background = pctRobo <= 30 ? "darkred" : pctRobo <= 60 ? "orange" : "red";
+    }
+
+    function fimDeJogo(vitoria, motivo) {
+        document.getElementById("jogo").style.display = "none";
+        document.getElementById("fim").style.display = "block";
+
+        if (vitoria) {
+            document.getElementById("tituloFinal").style.color = "lime";
+            document.getElementById("tituloFinal").innerHTML = "🏆 VITÓRIA ÉPICA!";
+        } else {
+            document.getElementById("tituloFinal").style.color = "red";
+            document.getElementById("tituloFinal").innerHTML = "💀 GAME OVER";
+        }
+        
+        document.getElementById("textoFinal").innerHTML = `${motivo}<br><br>Pontuação Total: <b>${pontos}</b>`;
+    }
+
+    // Animações
+    function animarJogador() {
+        let p = document.getElementById("spriteJogador");
+        p.classList.add("atacarJogador");
+        setTimeout(() => p.classList.remove("atacarJogador"), 400);
+    }
+
+    function animarRobo() {
+        let r = document.getElementById("spriteRobo");
+        r.classList.add("atacarRobo");
+        setTimeout(() => r.classList.remove("atacarRobo"), 400);
+    }
+
+    function tremorTela() {
+        let game = document.getElementById("game");
+        game.classList.add("tremendo");
+        setTimeout(() => game.classList.remove("tremendo"), 300);
+    }
+
+</script>
+
+</body>
+</html>
